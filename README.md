@@ -1,40 +1,164 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/pages/api-reference/create-next-app).
+Multi-Tenant SaaS Notes Application
 
-## Getting Started
+A multi-tenant SaaS Notes application built with Next.js, TypeScript, Prisma, and SQLite, supporting multiple tenants (companies) with role-based access and subscription limits. Users can create, edit, and delete notes, while admins can manage subscriptions and users.
 
-First, run the development server:
+This project is deployable on Vercel and comes with a minimal frontend and backend APIs.
 
-```bash
+Features
+Multi-Tenancy
+
+Supports multiple tenants (e.g., Acme, Globex)
+
+Tenant isolation ensures data separation: one tenant cannot access another tenant’s notes or users
+
+Database design: shared schema with tenantId column
+
+Authentication & Authorization
+
+JWT-based login
+
+Roles:
+
+Admin: can invite users, upgrade subscription
+
+Member: can manage notes only
+
+Predefined test accounts:
+
+admin@acme.test (Admin, Acme)
+
+user@acme.test (Member, Acme)
+
+admin@globex.test (Admin, Globex)
+
+user@globex.test (Member, Globex)
+
+Notes Management
+
+CRUD endpoints for notes with tenant isolation:
+
+POST /api/notes → create note
+
+GET /api/notes → list notes for tenant
+
+GET /api/notes/:id → fetch a single note
+
+PUT /api/notes/:id → update note
+
+DELETE /api/notes/:id → delete note
+
+Subscription & Feature Gating
+
+Free Plan: max 3 notes per tenant
+
+Pro Plan: unlimited notes
+
+Admin can upgrade tenant via:
+
+POST /api/tenants/:slug/upgrade
+
+Frontend
+
+Login page with test accounts
+
+Notes page with create, delete, and upgrade functionalities
+
+Shows Upgrade to Pro button when Free plan limit is reached
+
+Minimal and responsive design using inline styles
+
+Backend
+
+Built with Next.js API routes
+
+Database: SQLite via Prisma
+
+Health endpoint for monitoring: GET /api/health → { "status": "ok" }
+
+CORS enabled
+
+Getting Started
+Prerequisites
+
+Node.js >= 18
+
+npm >= 9
+
+Installation
+git clone <repo-url>
+cd saas-notes-app
+npm install
+
+Environment Variables
+
+Create a .env file in the root:
+
+DATABASE_URL="file:./dev.db"
+JWT_SECRET="your-secret-key"
+
+Database Setup
+npx prisma migrate dev --name init
+npx prisma db seed
+
+
+This will create tenants, users, and initial data.
+
+Running Locally
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
-You can start editing the page by modifying `pages/index.tsx`. The page auto-updates as you edit the file.
+Frontend: http://localhost:3000
 
-[API routes](https://nextjs.org/docs/pages/building-your-application/routing/api-routes) can be accessed on [http://localhost:3000/api/hello](http://localhost:3000/api/hello). This endpoint can be edited in `pages/api/hello.ts`.
+Login with test accounts
 
-The `pages/api` directory is mapped to `/api/*`. Files in this directory are treated as [API routes](https://nextjs.org/docs/pages/building-your-application/routing/api-routes) instead of React pages.
+Deployment
 
-This project uses [`next/font`](https://nextjs.org/docs/pages/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Deploy both frontend and backend to Vercel
 
-## Learn More
+Ensure environment variables are set in Vercel project
 
-To learn more about Next.js, take a look at the following resources:
+API Endpoints
+Method	Endpoint	Description
+POST	/api/auth/login	Login and get JWT token
+GET	/api/notes	Get all notes for tenant
+POST	/api/notes	Create a new note
+PUT	/api/notes/:id	Update note
+DELETE	/api/notes/:id	Delete note
+POST	/api/tenants/:slug/upgrade	Upgrade tenant plan (Admin only)
+GET	/api/health	Health check
+Project Structure
+/pages
+  /api
+    /auth/login.ts
+    /notes/index.ts
+    /notes/[id].ts
+    /tenants/[slug]/upgrade.ts
+    /health.ts
+  index.tsx          # Login page
+  notes.tsx          # Notes page
+/lib
+  api.ts             # Frontend API helpers
+  auth.ts            # JWT helpers
+  prisma.ts          # Prisma client
+/prisma
+  schema.prisma
+  seed.ts
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn-pages-router) - an interactive Next.js tutorial.
+Notes
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Tenant isolation is enforced by adding tenantId filters in all queries.
 
-## Deploy on Vercel
+Only Admins can upgrade subscription or invite users.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Free tenants are limited to 3 notes.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/pages/building-your-application/deploying) for more details.
+Test Accounts
+Email	Password	Role	Tenant
+admin@acme.test
+	password	Admin	Acme
+user@acme.test
+	password	Member	Acme
+admin@globex.test
+	password	Admin	Globex
+user@globex.test
+	password	Member	Globex
